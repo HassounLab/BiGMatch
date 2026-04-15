@@ -2,6 +2,8 @@
 
 This repository contains the code necessary to train BiGMatch and the model weights of the final model. BiGMatch enables linking and biosynthetic gene clusters to spectra and molecular structures of the corresponding natural products and vice versa.
 
+![](overview.png)
+
 # Environment configuration
 
 The provided code requires an environment with [PyTorch](https://github.com/pytorch/pytorch), [PyTorch Geometric](https://github.com/pyg-team/pytorch_geometric), [PyTorch Lightning](https://github.com/Lightning-AI/pytorch-lightning), and [RDKit](https://github.com/rdkit/rdkit) installed and configured. A customized version of [asciichartpy](https://pypi.org/project/asciichartpy/) is included with the repository.
