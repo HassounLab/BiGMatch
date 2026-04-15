@@ -55,7 +55,7 @@ class BgcSpecMolDataset(torch.utils.data.Dataset):
     def __init__(self, bgc_representation, prod_representation, spec_representation,
                  normal_eval, is_test_set=False, split=-1, # normal_eval is used to train/test on MIBiG with cross-validation
                  bgcs_to_exclude=None): # when not in normal_eval, this excludes specific BGCs and trains model on everything else
-        data_path = '/data/vp/bgc-spectra'
+        data_path = 'data/cached-dataset'
         if bgc_representation == BgcRepresentationType.InhibitBgc:
             data_path += '-nobgc'
         elif bgc_representation == BgcRepresentationType.Pfam2Vec:
@@ -99,10 +99,10 @@ class BgcSpecMolDataset(torch.utils.data.Dataset):
                     del item['test'] # no longer used
 
         if prod_representation == ProdRepresentationType.MolFormer:
-            with open('molformer-embeds.json', 'r') as f:
+            with open('data/molformer-embeds.json', 'r') as f:
                 mol_embeds = json.load(f) # smiles: molformer tensor
         elif prod_representation == ProdRepresentationType.ChemBERTa:
-            with open('chemberta-embeds.json', 'r') as f:
+            with open('data/chemberta-embeds.json', 'r') as f:
                 mol_embeds = json.load(f)
         else:
             mol_embeds = None
@@ -167,16 +167,16 @@ class BgcSpecMolDataset(torch.utils.data.Dataset):
     def _prepare_items(bgc_representation, spec_representation):
         if spec_representation == SpecRepresentationType.DreaMS or \
            spec_representation == SpecRepresentationType.Binned:
-            with open('spectra.json', 'r') as f:
+            with open('data/spectra.json', 'r') as f:
                 d = json.load(f)
                 spec_tracking = d['tracking'] # spectrum index: (smiles index, collision energy)
                 spec_smiles = d['smiles'] # list of smiles
 
             if spec_representation == SpecRepresentationType.DreaMS:
-                with open('spectra-embed.json', 'r') as f:
+                with open('data/spectra-embed.json', 'r') as f:
                     spec_embeddings = json.load(f) # list of spectra embeddings
             else: # Binned
-                with open('spectra-binned.json', 'r') as f:
+                with open('data/spectra-binned.json', 'r') as f:
                     spec_embeddings = json.load(f) # list of spectra embeddings
             for spec_idx in range(len(spec_embeddings)):
                 spec_embeddings[spec_idx] = torch.tensor(spec_embeddings[spec_idx])
@@ -186,24 +186,24 @@ class BgcSpecMolDataset(torch.utils.data.Dataset):
             bgc_embeddings = None
         elif bgc_representation == BgcRepresentationType.Pfam2Vec:
             bgc_embeddings = {}
-            with open('pfam2vec_bgc_data.tsv', 'r') as f:
+            with open('data/pfam2vec_bgc_data.tsv', 'r') as f:
                 for row in csv.DictReader(f, delimiter='\t'):
                     bgc_embeddings[row['identifier']] = torch.tensor(json.loads(row['features']))
         elif bgc_representation == BgcRepresentationType.EsmCambrian:
-            with open('features-mibig-average.json', 'r') as f:
+            with open('data/features-mibig-average.json', 'r') as f:
                 bgc_embeddings = json.load(f) # BGC name: ESM embedding vector
             for bgc_name in bgc_embeddings.keys():
                 bgc_embeddings[bgc_name] = torch.tensor(bgc_embeddings[bgc_name])
         elif bgc_representation == BgcRepresentationType.BigCarp:
             bgc_embeddings = {}
-            with open('mibig_embeddings.pkl', 'rb') as f:
+            with open('data/mibig_embeddings.pkl', 'rb') as f:
                 df = pickle.load(f)
             for row in df.itertuples(index=False):
                 bgc_embeddings[row.mibig_id] = torch.tensor(row.features)
         else:
             assert False
 
-        with open('bgcs-mibig.json', 'r') as f:
+        with open('data/bgcs-mibig.json', 'r') as f:
             bgcs = json.load(f) # BGC name: {'compounds': list of smiles, ...}
 
         for bgc_name in bgcs.keys():
